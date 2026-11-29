@@ -1,0 +1,414 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\allowdisplaybreaks
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\relint}{\operatorname{relint}}
+
+\title{A sharp curvature bound for the entropy of four weighted Bernoulli variables}
+\author{Research note -- authorship pending independent review}
+\date{28 November 2026 \\ \small Draft for mathematical review; not a claim of publication priority}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $B_1,\ldots,B_4$ be independent Bernoulli random variables with common parameter $p$, let $w_1,\ldots,w_4>0$, and let $H(p)$ be the Shannon entropy of $S=\sum_{i=1}^4w_iB_i$. We give a computer-assisted proof of the sharp uniform curvature inequality
+\[
+H''(p)\leq -16+6\log 6<0,\qquad 0<p<1.
+\]
+Equality is attained exactly when the four weights are equal and $p=1/2$. The proof has two finite/exact components. First, an exact rational hyperplane-arrangement computation reduces all positive four-weight choices to 23 subset-sum entropy profiles. Second, exact polynomial factorization and coefficient inequalities show that every nonconstant even Taylor coefficient of the entropy about $p=1/2$ is negative. We describe the finite enumeration, provide the symbolic certificates, and include reproducibility scripts. The theorem is specifically a four-variable result; no claim is made for five or more weights.
+\end{abstract}
+
+\textbf{Status.} All four audit scripts included with this note were executed successfully: an exact-rational geometry enumerator, an exact midpoint-curvature audit, and two independent exact series-coefficient audits (one factorization-based and one recurrence-based). The geometry computation is finite and fully deterministic. As with any computer-assisted proof, independent source review and a fresh run by a third party remain desirable before publication.
+
+\section{Statement and relation to earlier work}
+
+For positive weights $w=(w_1,w_2,w_3,w_4)$, define
+\[
+S=\sum_{i=1}^4w_iB_i,\qquad B_i\stackrel{\rm iid}{\sim}\operatorname{Bernoulli}(p),
+\]
+and write
+\[
+q_s(p)=\mathbb P(S=s),\qquad
+H_w(p)=-\sum_{s\in\supp(S)}q_s(p)\log q_s(p),
+\]
+where logarithms are natural. The support is the set of distinct subset sums of the weights.
+
+\begin{theorem}[Sharp four-weight curvature bound]
+For every $w_1,w_2,w_3,w_4>0$ and every $p\in(0,1)$,
+\begin{equation}\label{eq:main}
+H_w''(p)\leq -16+6\log 6.
+\end{equation}
+The constant is optimal. Equality in \eqref{eq:main} holds if and only if $w_1=w_2=w_3=w_4$ and $p=1/2$.
+\end{theorem}
+
+In particular, $H_w$ is strictly concave on $(0,1)$, extends continuously and concavely to $[0,1]$, and has its unique maximum at $p=1/2$.
+
+The weighted-sum formulation is explicitly discussed in the 2026 MathOverflow discussion of Neunhäuserer's recursive-overlap problem. Its September 15 update records 23 four-variable collision patterns, with all cases numerically tested but only seven then proved analytically \cite{amirMO}. The related preprint formulates the recursive-overlap entropy conjecture and notes that it is equivalent to a positive-integer weighted Bernoulli-sum case \cite{neunhaeuserer}. The classical Shepp--Olkin theorem concerns the entropy of an unweighted sum of independent Bernoulli variables \cite{hillionjohnson}; it does not by itself settle arbitrary positive weights, because weighted subset sums can merge different Bernoulli configurations.
+
+The contribution claimed here is limited and precise: an exact classification of all four-weight collision profiles, together with an analytic treatment of each profile. It does not resolve the general conjecture for $m\geq5$ or the heterogeneous-parameter problem.
+
+\section{The finite collision arrangement}
+
+For $A\subseteq[4]$, put $w(A)=\sum_{i\in A}w_i$. A collision $w(A)=w(B)$ can be simplified by cancelling $A\cap B$. Since all weights are positive, the remaining disjoint sets are nonempty. Thus every possible collision has the form
+\[
+c\cdot w=0,\qquad c\in\{-1,0,1\}^4,
+\]
+where $c$ contains both a $+1$ and a $-1$. Conversely every such vector describes a possible equality between disjoint nonempty subset sums. There are
+\[
+\frac{3^4-2\cdot2^4+1}{2}=25
+\]
+such normals up to the identification $c\sim-c$. These are 25 distinct hyperplanes: two vectors with entries in $\{-1,0,1\}$ can be proportional only by the factor $\pm1$.
+
+Entropy is unchanged by multiplying all weights by a common positive scalar. Normalize $w_1+w_2+w_3+w_4=1$ and use coordinates
+\[
+w_1=x,\quad w_2=y,\quad w_3=z,\quad w_4=1-x-y-z.
+\]
+The positive-weight domain is the open simplex
+\[
+\Delta^\circ=\{(x,y,z):x>0,\ y>0,\ z>0,\ x+y+z<1\}.
+\]
+The hyperplane associated with $c$ becomes
+\begin{equation}\label{eq:plane}
+(c_1-c_4)x+(c_2-c_4)y+(c_3-c_4)z+c_4=0.
+\end{equation}
+The signs of the 25 affine forms in \eqref{eq:plane} determine exactly which subset sums collide. Hence each relatively open face of the arrangement that meets $\Delta^\circ$ has constant collision data and constant entropy profile.
+
+\subsection{Exact clipping criterion}
+
+Let $F$ be a relatively open face of the arrangement, let $\overline F$ be its closure, and put $C=\overline F\cap\Delta$, where $\Delta$ is the closed simplex. The polytope $C$ is bounded and rational.
+
+\begin{lemma}[Clipping criterion]\label{lem:clip}
+The face $F$ meets $\Delta^\circ$ if and only if $C$ is nonempty, has dimension equal to $\dim F$, and the average of all vertices of $C$ has four strictly positive barycentric weight coordinates.
+\end{lemma}
+
+\begin{proof}
+If $F\cap\Delta^\circ$ is nonempty, a point in this intersection has a relative neighborhood in $\operatorname{aff}(F)$ contained in both $F$ and $\Delta^\circ$. Thus $C$ has dimension $\dim F$. Its vertex average lies in $\relint(C)$. Each simplex-coordinate function is nonnegative on $C$ and positive at some point of $C$, so it is positive at the average of the vertices.
+
+Conversely, suppose $\dim C=\dim F$. The vertex average lies in $\relint(C)$. If an arrangement inequality defining the relative interior of $F$ vanished at this average, its nonnegative affine functional would have to vanish on all of $C$; that would force $C$ into a proper affine hyperplane of $\operatorname{aff}(F)$, contradicting equality of dimensions. Hence the average lies in $F$. If its four barycentric coordinates are positive, it also lies in $\Delta^\circ$. Therefore $F\cap\Delta^\circ\ne\varnothing$.
+\end{proof}
+
+\subsection{Finite exact enumeration}
+
+The geometry audit uses only rational arithmetic. It starts with the closed simplex and inserts the 25 planes one at a time. When a new plane takes both positive and negative values on the vertices of a current clipped face, that face is split into its positive, negative, and zero parts. Otherwise its relative interior has one fixed sign, or the new plane contains the face. The new vertices of a cut polytope are old vertices or intersections of the cutting plane with old edges. The implementation tests all pairs of old vertices, then retains feasible candidates whose active constraint normals have rank three; this is an exact vertex criterion in dimension three. Lemma~\ref{lem:clip} discards cells that do not meet the open simplex.
+
+This gives an exhaustive enumeration: every positive weight vector lies in the relative interior of one sign face of the full arrangement; at every insertion step its face is retained by Lemma~\ref{lem:clip}; and the splitting rule records its correct sign for the new plane. All arithmetic is in $\mathbb Q$, so no tolerance or floating-point sign decision occurs.
+
+The standard-library implementation reports:
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Quantity & Exact count\\
+\midrule
+Collision hyperplanes & 25\\
+Arrangement cells meeting $\Delta^\circ$ & 1,519\\
+Dimension 0 cells & 75\\
+Dimension 1 cells & 424\\
+Dimension 2 cells & 684\\
+Dimension 3 cells & 336\\
+Permutation-canonical raw subset partitions & 23\\
+Distinct entropy profiles & 23\\
+\bottomrule
+\end{tabular}
+\end{center}
+The cell dimensions sum to 1,519. The independent enumerator reconstructs the profile from an exact rational interior point of every retained cell and verifies equality with the 23 representative profiles below. A separate prior SageMath 10.10 run also reported 5,299 total closed arrangement faces, 1,519 retained faces, and the same dimension counts; its clean certificate is included as an optional cross-check, not as a requirement for the standard-library enumerator.
+
+The 23 positive-integer representatives, sorted by coordinate, are
+\begin{align*}
+&(1,1,1,1),\ (1,1,1,2),\ (1,1,1,3),\ (1,1,2,2),\ (1,1,1,4),\\
+&(1,1,2,3),\ (1,1,2,4),\ (1,1,3,3),\ (1,2,2,3),\ (1,1,2,5),\\
+&(1,1,3,4),\ (1,2,3,3),\ (1,1,3,5),\ (1,2,3,4),\ (1,1,3,6),\\
+&(1,2,3,5),\ (1,2,3,6),\ (1,2,4,5),\ (1,3,3,5),\ (1,2,3,7),\\
+&(1,2,4,7),\ (1,2,4,8),\ (1,3,5,7).
+\end{align*}
+The exact computation verifies that every retained arrangement cell has the same entropy profile as one of these representatives, up to permutation of the weights. Thus it remains to prove the entropy claim for these 23 profiles.
+
+\section{Entropy polynomials and the midpoint expansion}
+
+For a support value $s$, let
+\[
+N_{s,r}=\#\{A\subseteq[4]: |A|=r,\ w(A)=s\},\qquad 0\leq r\leq4.
+\]
+Then
+\[
+q_s(p)=\sum_{r=0}^4N_{s,r}p^r(1-p)^{4-r}.
+\]
+Set $u=1-2p$ and
+\[
+P_s(u)=16q_s\!\left(\frac{1-u}{2}\right)
+=\sum_{r=0}^4N_{s,r}(1-u)^r(1+u)^{4-r}.
+\]
+Since $q_s=P_s/16$,
+\begin{equation}\label{eq:Hseries}
+H\!\left(\frac{1-u}{2}\right)=\log16-\frac1{16}\sum_sP_s(u)\log P_s(u).
+\end{equation}
+Complementing a subset maps a sum $s$ to $W-s$, where $W=\sum_iw_i$, and replaces $p$ by $1-p$. Consequently $H(p)=H(1-p)$ and
+\[
+H\!\left(\frac{1-u}{2}\right)=h_0+\sum_{k\geq1}h_{2k}u^{2k}.
+\]
+
+\section{The two low-order coefficients}
+
+For each support row $s$, define
+\[
+n_s=\sum_{r=0}^4N_{s,r},\quad
+b_s=\sum_{r=0}^4(r-2)N_{s,r},\quad
+a_s=\sum_{r=0}^4\big((r-2)^2-1\big)N_{s,r}.
+\]
+At $p=1/2$,
+\[
+q_s=\frac{n_s}{16},\qquad q_s'=\frac{b_s}{4},\qquad q_s''=a_s.
+\]
+Writing
+\[
+R=\sum_s\frac{b_s^2}{n_s},\qquad A_n=\sum_{s:n_s=n}a_s,
+\]
+the entropy derivative formula yields
+\begin{equation}\label{eq:H2mid}
+-H''(1/2)=R+\sum_nA_n\log(n/16).
+\end{equation}
+Exact evaluation for all 23 profiles gives
+\[
+\sum_nA_n=0,\quad 0\leq A_1\leq6,\quad A_n\leq0\ (n\geq2),
+\quad n\in\{1,2,3,4,6\}.
+\]
+Put $c_n=-A_n$ for $n\geq2$. Then $\sum_{n\geq2}c_n=A_1$ and
+\[
+-H''(1/2)=R-\sum_{n\geq2}c_n\log n.
+\]
+
+The complete midpoint data are shown in Table~\ref{tab:midpoint}. The last column is the rational lower bound obtained by substituting
+\[
+\log2<\frac7{10},\quad \log3<\frac{11}{10},\quad
+\log4<\frac75,\quad \log6<\frac95.
+\]
+These strict logarithm bounds follow from rational Taylor lower bounds for the exponential. For profiles 2--23, the smallest rational lower bound is $61/10$. Thus all 22 non-equal profiles have
+\[
+-H''(1/2)>\frac{61}{10}>6.
+\]
+Profile 1 is the equal-weight profile and has
+\[
+-H''(1/2)=16-6\log6.
+\]
+The elementary estimate $\log6>5/3$ follows from the rational geometric-tail upper bound for $e^{5/3}$ given in the audit script. Hence $16-6\log6<6$, so profile 1 is the unique profile with largest midpoint curvature.
+
+\begin{longtable}{c r r r r r r}
+\caption{Exact midpoint-curvature data. The final column is a strict rational lower bound for $-H''(1/2)$.}\label{tab:midpoint}\\
+\toprule
+Profile & $R$ & $c_2$ & $c_3$ & $c_4$ & $c_6$ & Lower bound\\
+\midrule
+\endfirsthead
+\toprule
+Profile & $R$ & $c_2$ & $c_3$ & $c_4$ & $c_6$ & Lower bound\\
+\midrule
+\endhead
+1 & $16$ & 0 & 0 & 0 & 6 & $26/5$ (coarse)\\
+2 & $29/2$ & 0 & 0 & 6 & 0 & $61/10$\\
+3 & $14$ & 0 & 6 & 0 & 0 & $37/5$\\
+4 & $44/3$ & 0 & 2 & 4 & 0 & $103/15$\\
+5 & $16$ & 0 & 6 & 0 & 0 & $47/5$\\
+6 & $41/3$ & 2 & 4 & 0 & 0 & $118/15$\\
+7 & $13$ & 6 & 0 & 0 & 0 & $44/5$\\
+8 & $16$ & 0 & 0 & 4 & 0 & $52/5$\\
+9 & $44/3$ & 2 & 4 & 0 & 0 & $133/15$\\
+10 & $15$ & 6 & 0 & 0 & 0 & $54/5$\\
+11 & $44/3$ & 0 & 4 & 0 & 0 & $154/15$\\
+12 & $44/3$ & 4 & 2 & 0 & 0 & $29/3$\\
+13 & $14$ & 4 & 0 & 0 & 0 & $56/5$\\
+14 & $14$ & 6 & 0 & 0 & 0 & $49/5$\\
+15 & $16$ & 4 & 0 & 0 & 0 & $66/5$\\
+16 & $14$ & 4 & 0 & 0 & 0 & $56/5$\\
+17 & $13$ & 2 & 0 & 0 & 0 & $58/5$\\
+18 & $15$ & 4 & 0 & 0 & 0 & $61/5$\\
+19 & $16$ & 6 & 0 & 0 & 0 & $59/5$\\
+20 & $15$ & 2 & 0 & 0 & 0 & $68/5$\\
+21 & $14$ & 0 & 0 & 0 & 0 & $14$\\
+22 & $16$ & 0 & 0 & 0 & 0 & $16$\\
+23 & $16$ & 2 & 0 & 0 & 0 & $73/5$\\
+\bottomrule
+\end{longtable}
+
+We also need $h_4<0$. Exact fourth differentiation gives
+\[
+H''''(1/2)=B+C_2\log2+C_3\log3,
+\]
+where $B\leq-128$ and the eight possible pairs are
+\[
+(C_2,C_3)\in\{(240,-144),(-192,144),(48,0),(-96,48),
+(96,-48),(48,-48),(0,0),(-48,0)\}.
+\]
+For these eight pairs, $(C_2\log2+C_3\log3)/48$ is respectively one of
+\[
+\log(32/27),\ \log(27/16),\ \log2,\ \log(3/4),\
+\log(4/3),\ \log(2/3),\ 0,\ -\log2,
+\]
+each strictly less than $1$. Therefore
+\[
+H''''(1/2)<-128+48=-80,
+\qquad h_2=H''(1/2)/8<0,\quad h_4=H''''(1/2)/384<0.
+\]
+
+\section{All higher even coefficients}
+
+Exact factorization of every $P_s$ in all 23 profiles uses only the factors
+\[
+1-\alpha u,\qquad
+\alpha\in\mathcal A=\left\{1,-1,\frac12,-\frac12,\frac13,-\frac13,i,-i\right\},
+\]
+with positive constant factor. Write
+\[
+P_s(u)=\gamma_s\prod_{\alpha\in\mathcal A}(1-\alpha u)^{m_{s,\alpha}},
+\qquad \gamma_s>0,
+\]
+and aggregate
+\[
+R_\alpha(u)=\sum_s m_{s,\alpha}P_s(u)=\sum_{r=0}^4r_{\alpha,r}u^r.
+\]
+The 23 profiles collapse into nine aggregate families. The family membership and the nonzero $R_\alpha$ polynomials are listed in the companion exact audit script; all are obtained by exact division in $\mathbb Q(i)[u]$.
+
+The term $\sum_sP_s(u)\log\gamma_s$ has degree at most four, so it does not contribute to coefficients of $u^{2k}$ for $k\geq3$. Using
+\[
+\log(1-\alpha u)=-\sum_{n\geq1}\frac{\alpha^n u^n}{n},
+\]
+the coefficient $T_k$ of $u^{2k}$ in $\sum_sP_s(u)\log P_s(u)$ is
+\begin{equation}\label{eq:Tkdef}
+T_k=-\sum_{\alpha\in\mathcal A}\sum_{r=0}^4
+\frac{r_{\alpha,r}\alpha^{2k-r}}{2k-r}.
+\end{equation}
+Exact extraction gives the following nine formulas. Put
+\[
+D_k=k(k-2)(k-1)(2k-3)(2k-1).
+\]
+For $k\geq3$,
+\begin{align*}
+T_1(k)&=\frac{32}{k(2k-1)},\\
+T_2(k)&=\frac{2(4k-7)(8k^2-19k+12)}{D_k}
+-\frac{12(6k^3-7k^2-3k+2)}{4^kD_k},\\
+T_3(k)&=\frac{4(4k-9)(4k-5)}{k(k-2)(2k-3)(2k-1)}
++\frac{4(-1)^k}{k(k-2)},\\
+T_4(k)&=\frac{2(32k^3-140k^2+194k-87)}{D_k}
++\frac{6(16k^3-12k^2+2k-3)}{9^kD_k},\\
+T_5(k)&=\frac{2(32k^3-132k^2+178k-81)}{D_k}
+-\frac{6(32k^3-48k^2+7k+3)}{9^kD_k},\\
+T_6(k)&=\frac{2(32k^3-140k^2+191k-84)}{D_k}
++\frac{4(-1)^k}{k(k-2)},\\
+T_7(k)&=\frac{2(32k^3-136k^2+189k-87)}{D_k}
+-\frac{6(32k^3-48k^2+7k+3)}{9^kD_k},\\
+T_8(k)&=\frac{2(4k-5)(8k-9)}{k(k-1)(2k-3)(2k-1)},\\
+T_9(k)&=\frac{4(16k^2-36k+21)}{k(k-1)(2k-3)(2k-1)}.
+\end{align*}
+
+\subsection{Positivity certificates}
+
+Put $j=k-3\geq0$. Every common denominator above is positive. The polynomial certificates needed to establish positivity are listed below; all coefficients displayed are positive:
+\begin{align*}
+B_2&=6j^3+47j^2+117j+92,\\
+A_2-B_2&=26j^3+109j^2+136j+43,\\
+P_4&=32j^3+148j^2+218j+99,\\
+Q_4&=16j^3+132j^2+362j+327,\\
+P_5&=32j^3+156j^2+250j+129,\\
+Q_5&=32j^3+240j^2+583j+456,\\
+4P_5-Q_5&=96j^3+384j^2+417j+60,\\
+P_6&=32j^3+148j^2+215j+93,\\
+P_6-2(k-1)(2k-3)(2k-1)&=24j^3+100j^2+121j+33,\\
+P_7&=32j^3+152j^2+237j+120,\\
+4P_7-Q_5&=96j^3+368j^2+365j+24,\\
+16k^2-36k+21&=16j^2+60j+57,
+\end{align*}
+where $A_2=(4k-7)(8k^2-19k+12)$ and $B_2=6k^3-7k^2-3k+2$ in the first two cases, and $P_4,Q_4,P_5,Q_5,P_6,P_7$ denote the corresponding cubic numerators in the formulas above.
+
+The nine signs now follow directly:
+\begin{itemize}[leftmargin=2em]
+\item $T_1$ is manifestly positive.
+\item For $T_2$, $A_2>B_2>0$, and the correction-to-main-term ratio is less than $6/4^k<1$.
+\item For $T_3$, the positive term dominates the alternating term because
+\[
+(4k-9)(4k-5)-(2k-3)(2k-1)=6(2j^2+4j+1)>0.
+\]
+\item Both terms of $T_4$ are positive.
+\item For $T_5$, $0<Q_5<4P_5$, so the correction-to-main-term ratio is less than $12/9^k<1$.
+\item For $T_6$, the positive term dominates the alternating term by the displayed certificate for $P_6-2(k-1)(2k-3)(2k-1)$.
+\item For $T_7$, $0<Q_5<4P_7$, so the correction-to-main-term ratio is less than $12/9^k<1$.
+\item $T_8$ is positive because both numerator factors are positive for $k\geq3$.
+\item $T_9$ is positive by the final quadratic certificate.
+\end{itemize}
+Thus $T_r(k)>0$ for every family $r=1,\ldots,9$ and every integer $k\geq3$. By \eqref{eq:Hseries},
+\[
+h_{2k}=-\frac{T_r(k)}{16}<0,\qquad k\geq3.
+\]
+Together with the midpoint calculations, every nonconstant coefficient in the even Taylor expansion is strictly negative.
+
+\section{Conclusion and sharpness}
+
+Every factor $1-\alpha u$ above has $|\alpha|\leq1$. Consequently the logarithmic series used in \eqref{eq:Tkdef} converges for $|u|<1$, which corresponds exactly to $0<p<1$, and termwise differentiation is valid on compact subintervals. We obtain
+\[
+H_w''(p)=4\sum_{k\geq1}(2k)(2k-1)h_{2k}(1-2p)^{2k-2}.
+\]
+All terms with $k\geq2$ are nonpositive and are strictly negative when $p\ne1/2$. Hence
+\[
+H_w''(p)\leq H_w''(1/2).
+\]
+The midpoint table shows that the largest possible value of $H_w''(1/2)$ occurs for the equal-weight profile, where
+\[
+H_w''(1/2)=-16+6\log6.
+\]
+This proves \eqref{eq:main}. It also proves sharpness and the stated equality condition: a non-equal profile has strictly smaller midpoint curvature, and for the equal-weight profile every term beyond $h_2$ makes $H''(p)$ strictly smaller away from $p=1/2$.
+
+Since each $q_s(p)$ is polynomial and $x\log x\to0$ as $x\downarrow0$, $H_w$ extends continuously to the endpoints with $H_w(0)=H_w(1)=0$. Strict concavity on the open interval then gives concavity on the closed interval and, by symmetry, the unique maximum at $p=1/2$.
+
+\section{Limitations and next questions}
+
+The result is restricted to four summands. For five or more weights, the arrangement and profile counts grow, and the factorization set need not give Taylor coefficients of one sign. For example, the weights $(1,3,4,11,19)$ produce a positive coefficient $163/480$ for $u^6$ in the entropy expansion about $p=1/2$. This prevents a direct extension of the present all-coefficients-negative argument, but it is not a counterexample to concavity: a numerical scan of this one example found negative curvature, with its largest sampled value at $p=1/2$. No five-weight theorem or counterexample is claimed.
+
+The heterogeneous-parameter problem, in which the Bernoulli variables have different parameters $p_i$, is a different and stronger question. A counterexample for heterogeneous parameters is recorded in the 2026 MathOverflow discussion; it does not affect the common-parameter theorem proved here \cite{amirMO}.
+
+\section*{Reproducibility}
+
+The accompanying archive contains:
+\begin{enumerate}[leftmargin=2em]
+\item \texttt{four\_weight\_geometry\_audit\_pure\_python.py}: exact rational enumeration of all collision cells meeting the positive simplex (Python standard library only);
+\item \texttt{four\_weight\_uniform\_curvature\_audit.py}: exact midpoint data and the sharp curvature comparison (Python standard library only);
+\item \texttt{four\_weight\_series\_audit\_independent.py}: exact factorization, all nine symbolic coefficient formulas, and positivity certificates (requires SymPy);
+\item \texttt{four\_weight\_series\_recurrence\_audit.py}: a second exact coefficient calculation using the recurrence $P(\log P)'=P'$, without polynomial factorization (Python standard library only);
+\item \texttt{four\_weight\_geometry\_certificate.py}: optional SageMath 10.10 cross-check.
+\end{enumerate}
+
+Run the first four scripts with Python 3 (and SymPy for the third). The first two and the recurrence audit use only exact rational arithmetic. The Sage script is optional; the standard-library geometry implementation performs the complete positive-simplex enumeration itself.
+
+\begin{thebibliography}{9}
+\bibitem{neunhaeuserer}
+J. Neunhäuserer,
+\emph{Recursive overlap Bernoulli distributions and an entropy concavity conjecture},
+arXiv:2609.05546v2, 2026.
+\newblock \url{https://arxiv.org/abs/2609.05546}.
+
+\bibitem{amirMO}
+Amir,
+\emph{Answer to ``A recursive overlap construction of finite Bernoulli-sum laws and an entropy-concavity conjecture''},
+MathOverflow, posted 11 September 2026, updated 15 September 2026.
+\newblock \url{https://mathoverflow.net/questions/514729/a-recursive-overlap-construction-of-finite-bernoulli-sum-laws-and-an-entropy-con/515134}.
+
+\bibitem{hillionjohnson}
+E. Hillion and O. Johnson,
+\emph{A proof of the Shepp--Olkin entropy concavity conjecture},
+Bernoulli \textbf{23} (2017), no. 4B, 3638--3649.
+\newblock DOI: \href{https://doi.org/10.3150/16-BEJ860}{10.3150/16-BEJ860}.
+\end{thebibliography}
+
+\end{document}
